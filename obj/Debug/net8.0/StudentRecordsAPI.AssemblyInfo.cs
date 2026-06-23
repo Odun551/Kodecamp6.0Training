@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("StudentRecordsAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+852e41e7cb4d308c19154ff17f8c8b57bf8476d6")]
 [assembly: System.Reflection.AssemblyProductAttribute("StudentRecordsAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("StudentRecordsAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
