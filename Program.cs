@@ -1,6 +1,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using StudentRecordsAPI.Data;
+using StudentRecordsAPI.Repositories;
+using StudentRecordsAPI.Services;
 
 namespace StudentRecordsAPI
 {
@@ -22,7 +24,10 @@ namespace StudentRecordsAPI
                        "Application Intent=ReadWrite;Multi Subnet Failover=False;Command Timeout=30";
 
             builder.Services.AddDbContext<AppDbContext>(
-                options => options.UseSqlServer(connectionString));
+    options => options.UseSqlServer(connectionString));
+
+            builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+            builder.Services.AddScoped<IStudentService, StudentService>();
 
             var app = builder.Build();
 
