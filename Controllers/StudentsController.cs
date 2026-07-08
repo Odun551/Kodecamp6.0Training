@@ -1,39 +1,36 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using StudentRecordsAPI.Data;
-using StudentRecordsAPI.Models;
+using StudentRecordsAPI.DTOs;
+using StudentRecordsAPI.Services;
 
 namespace StudentRecordsAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class StudentsController : Controller
+    public class StudentsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IStudentService _service;
 
-        public StudentsController(AppDbContext context)
+        public StudentsController(IStudentService service)
         {
-            _context = context;
+            _service = service;
         }
-
-
 
         // Task 2----- REST API Endpoints
 
-
-
         // GET: api/students
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Student>>> GetStudents()
+        public async Task<ActionResult<IEnumerable<StudentReadDto>>> GetStudents()
         {
-            return Ok(await _context.Students.ToListAsync());
+            var students = await _service.GetAllAsync();
+
+            return Ok(students);
         }
 
         // GET: api/one student by ID
         [HttpGet("{id}")]
-        public async Task<ActionResult<Student>> GetStudent(int id)
+        public async Task<ActionResult<StudentReadDto>> GetStudent(int id)
         {
-            var student = await _context.Students.FindAsync(id);
+            var student = await _service.GetByIdAsync(id);
 
             if (student == null)
             {
@@ -42,41 +39,29 @@ namespace StudentRecordsAPI.Controllers
 
             return Ok(student);
         }
+
         // POST: api/students
         [HttpPost]
-        public async Task<ActionResult<Student>> CreateStudent(Student student)
+        public async Task<ActionResult<StudentReadDto>> CreateStudent(StudentCreateDto studentDto)
         {
-            _context.Students.Add(student);
-            await _context.SaveChangesAsync();
+            var createdStudent = await _service.CreateAsync(studentDto);
 
             return CreatedAtAction(
                 nameof(GetStudent),
-                new { id = student.Id },
-                student);
+                new { id = createdStudent.Id },
+                createdStudent);
         }
 
         // PUT: api/one student by ID
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateStudent(int id, Student student)
+        public async Task<IActionResult> UpdateStudent(int id, StudentUpdateDto studentDto)
         {
-            if (id != student.Id)
-            {
-                return BadRequest();
-            }
+            var updated = await _service.UpdateAsync(id, studentDto);
 
-            var existingStudent = await _context.Students.FindAsync(id);
-
-            if (existingStudent == null)
+            if (!updated)
             {
                 return NotFound();
             }
-
-            existingStudent.FullName = student.FullName;
-            existingStudent.Email = student.Email;
-            existingStudent.Age = student.Age;
-            existingStudent.EnrolmentDate = student.EnrolmentDate;
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
         }
@@ -85,38 +70,37 @@ namespace StudentRecordsAPI.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteStudent(int id)
         {
-            var student = await _context.Students.FindAsync(id);
+            var deleted = await _service.DeleteAsync(id);
 
-            if (student == null)
+            if (!deleted)
             {
                 return NotFound();
             }
 
-            _context.Students.Remove(student);
-            await _context.SaveChangesAsync();
-
             return NoContent();
-        }
-
-        // ------Bonus Task
-
-
-
-
-        [HttpGet("search")]
-        public async Task<ActionResult<IEnumerable<Student>>> SearchStudents(string name)
-        {
-            var results = await _context.Students
-                .Where(s => s.FullName.ToLower().Contains(name.ToLower()))
-                .ToListAsync();
-
-            if (!results.Any())
-            {
-                return NotFound("No students found with that name.");
-            }
-
-            return Ok(results);
         }
     }
 }
+
+// ------Bonus Task
+
+
+
+
+//[HttpGet("search")]
+        //public async Task<ActionResult<IEnumerable<Student>>> SearchStudents(string name)
+        //{
+            //var results = await _context.Students
+                //.Where(s => s.FullName.ToLower().Contains(name.ToLower()))
+                //.ToListAsync();
+
+            //if (!results.Any())
+           // {
+                //return NotFound("No students found with that name.");
+            //}
+
+            //return Ok(results);
+       // }
+    //}
+//}
 
