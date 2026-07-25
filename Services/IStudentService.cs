@@ -1,4 +1,4 @@
-﻿using StudentRecordsAPI.DTOs;
+﻿using StudentRecordsAPI.DTOs.Students;
 
 namespace StudentRecordsAPI.Services
 {

@@ -1,7 +1,5 @@
-
 using Microsoft.EntityFrameworkCore;
 using StudentRecordsAPI.Data;
-using StudentRecordsAPI.Repositories;
 using StudentRecordsAPI.Services;
 
 namespace StudentRecordsAPI
@@ -12,22 +10,27 @@ namespace StudentRecordsAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
+            // Add services to the container
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
+            // Swagger
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            var connectionString = "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=studentDb;Integrated Security=True;" +
-                       "Connect Timeout=30;Encrypt=True;TrustServerCertificate=True;" +
-                       "Application Intent=ReadWrite;Multi Subnet Failover=False;Command Timeout=30";
+            // Database Connection
+            var connectionString =
+                "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=studentDb;Integrated Security=True;" +
+                "Connect Timeout=30;Encrypt=True;TrustServerCertificate=True;" +
+                "Application Intent=ReadWrite;Multi Subnet Failover=False;Command Timeout=30";
 
-            builder.Services.AddDbContext<AppDbContext>(
-    options => options.UseSqlServer(connectionString));
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(connectionString));
 
-            builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+            // Register Services
             builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+            builder.Services.AddScoped<ICourseService, CourseService>();
+            builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 
             var app = builder.Build();
 
@@ -41,7 +44,6 @@ namespace StudentRecordsAPI
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
